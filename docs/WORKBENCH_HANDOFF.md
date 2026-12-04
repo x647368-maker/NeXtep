@@ -1,3 +1,14 @@
+## 2026-12-05｜最后一次最小化pscanvas宿主适配专项：机主授权、实际工程准入裁决及冻结（最新）
+
+- 机主明确授权本窗口评估最后一次最小化ColorOS原生宿主适配，限定合法权限、安全隔离、可撤销，仅pscanvas宿主进程；不强求完全独立宿主。禁止扩大至system_server/SystemUI、复制竞品受限制代码、重复历史研究。已有自主核心/UI/性能门禁全部继承。具备安全可执行条件才开发独立实验APK；未经机主单独确认不安装模块、不修改主力手机。若仍无安全入口则彻底冻结，不再消耗研发额度。本轮授权不包括绕过OEM权限、修改系统身份、部署既有双域模块或任意真实任务迁移。
+- 实际GitHub核验：workbench2/core HEAD 70396e68c1e7687df2ebdac48cce501561d6176b，CI 45012509352 completed/success、匹配该SHA；governance/workbench 写入前HEAD c01c1251dfd47f75b1f7e2d0026afc57dcdb4e7f，交接blob b75eac803ac655422165cc03ccce6584c5a22f11。生产树完整读取，已有host-runtime及oem-single-task-lab，不重造模块。
+- 实际定向读取固定SHA下 workbench2/host-runtime/src/main/java/workbench2/hostruntime/HostRuntimeEntry.java（blob cec07d15642c02890c3345fe49a4576d709688c6）：观察Instrumentation.newActivity OEM标记、FlexibleTaskView.init/release，均原样chain.proceed，不替换Activity、不操作任务；180秒超时撤销Hook而非卸载模块。现实现包含launcher和pscanvas两域，不能直接按本次单域授权部署；HostRuntimeEntry中证书与版本验证用于匹配自有fixture init观察，并不意味着所有Hook安装前已验证完整权限；close显式记录authorization=UNKNOWN return=UNKNOWN。SessionFilter.java（blob 600ca36eb7b90fc0b6bed2f98083af6cdf60a171）限定同进程、系统身份、SDK37、固定指纹和会话，OEM标记只是候选观察条件而不是授权凭据。HostMetadata.java（blob 965d118022912cb88c8940b2b68dba42dccc534d）只读类/方法签名，不初始化目标类、不调用OEM方法。现有观察成功的CI不等于实际PMS110宿主承载通过，当前运行固件精确指纹和签名版本未新取证。
+- 实际读取 workbench2/oem-single-task-lab/src/main/java/workbench2/oemlab/BridgeAdmission.java（blob ced9ef9b854d764b0b9ffa41be431694220745eb）：系统/权限/OEM存在性、正常归还、异常归还均需实证，canMutateTasks()恒false，重启清除READY；OemBridgeService.java（blob 2239d3cd4a3497bb796984ae1aa1cd8999b7389b）非导出状态IPC，检查本应用safe.WINDOW/系统身份/类存在，始终返回mutation=false，没有任务迁移操作。不将宿主观察冒充合法权限，不解锁硬门禁。
+- 准入裁决 NO-GO：仅放宽到pscanvas宿主并未新增实际合法调用权限、真实任务身份/输入以及正常和异常安全归还证据。既有FlexibleWindowObserverMaps.onCallbackDied条件性removeTask及非删除分支缺完整resetFlexibleTaskNoAnimation/bounds/leash/input恢复的反证仍有效；Eta ZIP未补足服务端与真机归还证据。未发现可证明安全且满足本轮授权的新执行入口。严格执行机主停止条件：冻结本专项实际研发，不扩大Hook，不关闭安全门禁，不删除核心，不重复研究，不新增无效代码/CI/APK。保存所有历史成果；不声称产品不可实现，只说明当前证据和授权下未准入。
+- 本轮无生产源码修改、无新增CI、无APK、无真机操作；仅提交本治理记录并复核。台前调度Vector模块保持关闭，不要求机主继续使用Eta或其他AI、不要求追加资料、不消耗额度做无意义实验。仅当未来出现真正新增合法入口和可验证的安全归还机制，且机主明确重新授权时才重新评估；现阶段不安排下一轮研发。唯一生产负责人职责与历史只读制度按既有档案执行，本记录不擅自变更其他窗口权限。
+
+---
+
 ## 2026-12-05｜Eta原始ZIP独立复核：三条新增线索准入失败，停止重复实验（最新）
 
 - 机主上传 audit_bundle_20261204_185035.zip，实际在本轮容器直接打开并逐项校验：6064465字节，SHA256 8b20b3a932f0ab7d3ef47254b3e330ba6f1182504541f8ffd11d137ee4f30f85；855条目（854原始文件+1清单），854/854哈希相符，无遗漏/不匹配。目录为pscanvas_full 404、at_oplusfw 266、pscanvas_res 145、at_oplusfw2 38、pscanvas.apk 1、清单1。pscanvas.apk SHA256 d5d4bc23890d8473f670dc3ee528fe5f0a8f6f40ebd29b7324968dd5c8d096e7。清单校验不等同固件来源/实际运行证明。ZIP无WindowDeck/NeXtep反编译树、无oplus-services.jar、无com/android/server方法体、无所称sys_flexiblewindow_policy_list.xml、无独立真机权限/退出日志；未重新反编译，未访问手机。仅将独立核验结论/路径/哈希保存在本档，不将OEM APK或整套反编译文件上传仓库。
