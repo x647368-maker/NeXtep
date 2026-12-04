@@ -1,3 +1,26 @@
+## 2026-12-05｜机主明确调整2.0验收路线：性能优先，Eta / OneStep4限域差异审查（最新）
+
+### 决策与授权边界
+- 机主本轮明确授权：严格原生任务承载不再是唯一允许实现路线；原生、可信VD或混合后端均可作为候选，但真实任务、一大四小、竞品级流畅/低功耗/低发热、主窗优先、安全归还、原有画质/刷新率/容量、全部冻结UI及兼容性、最小系统集成、原包名/签名/数据/Apache-2.0及既有测试门禁不变。禁止逐帧Bitmap、截图冒充实时任务、冗余编解码/轮询、恢复V89补丁、扩大系统注入。先独立一大一小及无损交换，再一大四小；同机对照WindowDeck；失败止损，不通过不得接入生产。此条覆盖历史仅允许严格原生/禁止任何VD候选的路线限定，不解除其余永久约束。
+- 本轮只做机主授权的路线审查和本既有治理文档记录，不改变唯一生产负责人身份；未收到明确接任授权，不改生产代码、不创建分支/PR、不运行设备命令。此前未授权主力机新增特权模块/系统修改的边界仍有效。
+
+### 实时工程状态（本轮GitHub核验）
+- 唯一生产分支 workbench2/core HEAD 70396e68c1e7687df2ebdac48cce501561d6176b，父2872f9a13236b68dae39df300d207af4d8666b8e；较20465f3cccb1037e4ee2c39629bc7c10c3d0e139多4次提交，只涉及host-runtime工作流、SessionFilter、HostRuntimeEntry及SessionFilterTest。SessionFilter.java明确OEM marker仅候选边界，不执行任务修改。最新CI https://github.com/x647368-maker/NeXtep/actions/runs/45012509352 completed/success，validate job成功；非ColorOS真机承载证明。开放PR仅历史#175/#176。治理写入前HEAD a6343d25a4d01b2c7ce6f4d3b40523bd4c1874c6；写入后以实际提交SHA为准。
+- 既有resident-lab在PMS110实际曾因isActivityStartAllowedOnDisplay=false中断，未到TextureView/SurfaceView性能对照阶段；不重做同等自有私有VD启动实验。历史跨显示迁移长尾及固定画布/保留display的分析仍有效。当前core旧app源码VirtualDisplayFactory.kt blob8b565e0a9a73858a33ef330f02ed2faaa3ba1290（直接Surface、60Hz历史请求），VirtualDisplaySlot.kt blob52cf016e4072d3d69579fff4bdff1a20664f6765（TextureView、固定逻辑画布、setSurface解绑/重接、保留display、launchDisplayId、逐帧回调计数）。故Surface直连/稳定驻留不是全新机制；不复活旧app控制链，不采用历史60Hz请求作为新降刷方案。
+
+### 新增一手源代码证据（固定快照）
+- Eta https://github.com/Mangi-11/Eta/tree/33be0314b1cbbfdc93504b26425d48f937b9db80 ，GPL-3.0。VirtualDisplayController.kt blob047381d794ee5e59d145e181cb85e864c442f6f6，第547–605行每次ImageReader取帧仍decodeImageToBitmap，HardwareBuffer映射后copy ARGB_8888，UI预览节流不等于原尺寸解码节流；排除此显示链作为产品后端。第675–758行含进程内system_server Hook放行、Root bridge迁移以及重新启动应用fallback；按display或package择任务及重新启动均不能作为严格身份/无重建/归还证明。VirtualDisplayCommandMain.kt blob6fc4d4c479c27f9d51d881228c7b7de8ddf174b7：临时Surface registry、特权子进程独立创建VD/生命周期控制（19–67、117–160、349–386），明确存在尝试切换SYSTEM_UID路径（130–131）；未经授权不复制身份切换、权限放行或新system_server hook。388–443迁移选择与返回ACK不足以证明归还完成。该实现支持Root独立进程这一候选思路，不证明原生OEM后端已打通、当前固件合法权限或低功耗。
+- OneStep4 https://github.com/SangLuoCN/OneStep4/tree/51bbc00e5a4ecff02c6a9d7d6f63c9b974fc0107 ，整体及新修改AGPL-3.0，锤子原有部分Apache-2.0；README徽章与整体LICENSE不能混淆。RootVirtualDisplayHost.java blobc21aaf5d9aec59b27c479a61b7bd8e99cf5593a5：425–438 SurfaceView，472–516 独立SurfaceControl animation leash，1722–1767 surface销毁时保留display/task、重接输出，2264–2300 focus代际校验及显式任务迁移，3233–3284 holder Surface直接传显示桥。RootVirtualDisplayBridge.java blob1041f9bcb63d14c205b13ee0a58b91e2e8e21c16：208–303 按slot创建及owner token，830–875 Binder死亡清理和Surface生命周期；死亡直接释放VD，不证明其中真实任务无损归还，不能直接作为产品退出策略。兼容hook policy blobf260c7e1c8839828d100d6d365836c7ca29feab1 仅SDK29–33做root包名校验兼容，不能由此推断所有其他hook/模块在37不需要。README实测最高列Android16/API36、模块安装依赖，未证PMS110 Android17无新增系统注入运行。
+- 台前调度现有LICENSE实际Apache-2.0；不直接移植Eta GPL或OneStep AGPL新增实现，保留原许可和署名，依据Android接口独立实现，若引入第三方代码须独立许可证审查。竞品WindowDeck既有许可未确认，仍只研究机制。
+- 新增技术价值：独立权限主体持有显示器并传递真实Surface、SurfaceView独立合成图层、宿主死亡所有权清理，可用于区分历史“启动不获准”和后续渲染成本；但单纯替换TextureView不是新增可执行突破口。当前未证已有授权权限主体能够在PMS110创建可信任务承载、准确输入、无损返回且无新增注入；未证OneStep GPU/CPU/功耗/帧率优于旧后端或等于WindowDeck。**不启动重复实验，不批准生产后端，不宣称已打通。**
+
+### 唯一下一步与停止条件
+- 在现有授权范围内先利用机主已安装Eta（若已实际运行后台GUI）进行一次只读设备取证：核对其版本、实际display flags/owner UID及运行中的测试任务身份、权限来源、现有hook作用域与退出后资源状态；只观察自有/无敏感内容测试任务，不要求新增Root授权、UID切换、刷模块、改变设置、迁移已有第三方task、上传私人画面或整份系统日志。若无合法已授权入口或无法证明安全归还，冻结，不做重复resident-lab、不引入新权限。Eta自身可用不等于NeXtep继承其权限。
+- 若获得明确的独立合法可复现入口及安全回滚契约，由唯一已授权生产负责人在core内独立实验模块复用既有核心门禁，先单任务准入/真实新buffer/触控/焦点/正常与异常归还，再两真实任务稳定驻留/图层交换/状态连续，再五窗。实验APK须独立包名、不覆盖生产、先编译/门禁、再由机主明确授权安装测试；无真实设备结果不宣称通过。相同设备/温度起点/应用/游戏负载/亮度/分辨率/实际刷新率/网络下，以WindowDeck对照P50/P95/P99帧时间、掉帧、触控长尾、主线程/CPU/GPU/内存/功耗/温升/游戏帧率和资源退出；不能降低画质、刷新率或可见窗口数来换功耗，不能把ACK/截图/模拟器当真实任务；安全失败立即停止，性能不达标停止该候选。
+- 本轮无生产提交、无新增CI、无APK、无真机测量。容器无法直接连接机主设备/克隆公网仓库（DNS失败）；源码通过GitHub读取，不能把静态证据当真机。继续研发需明确生产接任与实际可实施入口；本记录不授权扩大系统注入。
+
+---
+
 ## 2026-11-21｜WindowDeck 原生宿主复用发现与本窗口正式交接（最新）
 
 **本条是本窗口最新审查结果，优先于历史条目中“继续独立OEM桥接主攻”的旧建议。它是技术候选方向，不是已通过真机的2.0原生引擎。**
