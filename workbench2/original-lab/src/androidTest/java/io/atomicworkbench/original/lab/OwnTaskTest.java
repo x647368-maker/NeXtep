@@ -99,7 +99,19 @@ public class OwnTaskTest {
             i.runOnMainSync(()->assertTrue(hasText(f.getWindow().getDecorView(),"点击: 2")));
             tap(i,f,"结束本测试任务");
             awaitTouchableButton(i,host,"恢复已有测试任务");
-            i.runOnMainSync(()->assertNull(OwnTaskBackend.find(host,FixtureActivity.class,task)));
+            i.runOnMainSync(()->{
+                assertEquals(origin,host.getTaskId());
+                assertFalse(host.isFinishing());
+                assertTrue(host.hasWindowFocus());
+                assertNull(OwnTaskBackend.find(host,FixtureActivity.class,task));
+                android.app.ActivityManager am=host.getSystemService(android.app.ActivityManager.class);
+                assertNotNull(am);
+                for(android.app.ActivityManager.AppTask own : am.getAppTasks()) {
+                    android.app.ActivityManager.RecentTaskInfo info=own.getTaskInfo();
+                    assertNotNull(info);
+                    assertNotEquals("finished fixture must be absent by task ID",task,info.taskId);
+                }
+            });
             android.util.Log.i("AtomicOriginalLabTest","OWN_ROUND_TRIP_OK task="+task+" origin="+origin);
         } finally {
             if(fixture!=null){FixtureActivity f=fixture;i.runOnMainSync(f::finishAndRemoveTask);}

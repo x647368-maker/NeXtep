@@ -51,6 +51,21 @@ final class OwnTaskBackend {
         return o;
     }
 
+    static boolean prepareOwnExit(FixtureActivity a, int origin) {
+        int fixtureId = a.getTaskId();
+        if (origin < 0 || origin == fixtureId || !a.isTaskRoot()) return false;
+        try {
+            if (find(a, FixtureActivity.class, fixtureId) == null) return false;
+            // This is a request, not evidence that the host has actually resumed.
+            if (!moveOwnToFront(a, MainActivity.class, origin)) return false;
+            Log.i(TAG, "OWN_EXIT_RETURN_REQUEST task=" + fixtureId + " origin=" + origin);
+            return true;
+        } catch (RuntimeException e) {
+            Log.i(TAG, "OWN_EXIT_RETURN_REFUSED " + e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     // No retry, task creation fallback or global task manipulation.
     static boolean moveOwnToFront(Activity a, Class<?> root, int expectedId) {
         try {

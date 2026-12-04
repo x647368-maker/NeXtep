@@ -59,13 +59,20 @@ public final class FixtureActivity extends Activity {
             startActivity(Intent.createChooser(i, "分享实验记录"));
         });
         Button exit = button("结束本测试任务", () -> {
-            if (origin >= 0 && getTaskId() == origin) {
-                record("EXIT_REFUSED_SAME_TASK");
+            // The OS does not guarantee that removing this task reveals its origin.
+            // Explicitly request the exact own host first, while this fixture is foreground.
+            if (!OwnTaskBackend.prepareOwnExit(this, origin)) {
+                record("EXIT_REFUSED_IDENTITY_OR_HOST");
                 return;
             }
             exiting = true;
             record("OWN_TASK_EXIT_REQUEST");
-            finishAndRemoveTask();
+            try {
+                finishAndRemoveTask();
+            } catch (RuntimeException e) {
+                exiting = false;
+                record("EXIT_ERROR " + e.getClass().getSimpleName());
+            }
         });
         Button back = button("返回宿主（保留任务）", () -> {
             if (origin < 0 || origin == getTaskId()) {
