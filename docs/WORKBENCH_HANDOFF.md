@@ -1,3 +1,13 @@
+## 2026-12-05｜原创最小实验工程 0.1 实际创建与CI启动（最新）
+
+- 机主正式授权原创最小实验工程，保留旧工程、不继承旧窗口引擎和历史补丁；必要作用域按性能决定，无人为数量上限，不擅自扩大注入或修改主力手机。先自有任务、触控、退出，再多任务和性能；实验门禁与正式验收分开。底层合格才迁移全部满意功能。仅授权隔离实验新增文件，不解除旧后端冻结，不改变历史生产包名、签名、配置或唯一分支制度。
+- 实际在唯一workbench2/core提交新增独立workbench2/original-lab和.github/workflows/atomic-original-lab.yml，共8文件399新增行；提交2fde045f768b46facda29ff7ca5ef075df146493，父提交70396e68c1e7687df2ebdac48cce501561d6176b。GitHub实时回读HEAD及commit files确认仅新增，无修改/删除旧文件。无新分支、PR、仓库。实验工程名AtomicOriginalLab，包名io.atomicworkbench.original.lab，版本0.1-lab，min35/target35/compile36.1，实验debug签名，不替换原产品；共用既有Gradle wrapper及CI基础设施，不依赖旧engine或OEM私有API。
+- 本次选择零注入系统窗口基准，而非重复此前被拒绝的普通VD或强开标准freeform。MainActivity通过自有非导出FixtureActivity的独立affinity、新任务入口启动真实Activity；Fixture记录任务ID、origin、display、bounds、multiWindow、session/instance/重建次数、触控计数、生命周期、Android thermal severity；两次用户主动采样Process CPU elapsed和/proc/self/task线程计数，不启动轮询/额外worker；记录可主动分享，结束只请求移除自有实验任务。允许用户使用系统原有小窗入口（若实际存在），但App不自主控制系统窗口，不承载任意第三方任务；此为系统原生基线，不是自主嵌入引擎。CPU/线程仅实验进程，thermal等级不是摄氏温度，不证明整机功耗。没有任何设备操作授权或实测。
+- 自动化OwnTaskTest在API35 stock模拟器检验自有任务ID不同、注入实际触控事件、计数变化、结束自有任务并保留宿主；不证明PMS110、系统小窗、宿主嵌入、五窗、真实用户输入或性能。CI独立build编译debug与androidTest APK并上传SHA256及源SHA，emulator job安装并执行测试。实际GitHub读取run 47408618779状态in_progress，head匹配2fde045f...；尚无最终编译/运行结论或可交付APK。链接 https://github.com/x647368-maker/NeXtep/actions/runs/47408618779 。
+- 下一轮唯一实际任务：读取上述CI最终状态/具体失败日志/产物校验，若编译失败仅定向修复该原创模块；若通过，取得真实APK，机主单独确认后进行PMS110无Root/Vector、无系统修改的自有任务基线验收（全屏→系统已有小窗若可用→点击/状态保持→返回→结束）。若系统小窗不可用或不能为后续可控任务后端提供新证据，不继续做重复UI/基准测试。之后仍须证明合法可控真实任务承载入口，再扩展双任务与一大四小，不将基线成功当作底层突破。Eta暂不使用；不降低正式发布验收、不安排后台ChatGPT工作。旧档案和全部冻结功能保留。
+
+---
+
 ## 2026-12-05｜原创可行性：PMS110 标准自由窗口能力实机输出（最新）
 
 - 机主转交Eta命令输出：PMS110，SDK37，fingerprint OnePlus/PMS110/OP64F1L1:17/CP2A.260605.016/C.147dc4b_1201fc3_11f9c73:user/release-keys；pm list features筛选实际仅返回android.software.activities_on_secondary_displays与android.software.picture_in_picture，未返回android.software.freeform_window_management。属于机主转交的真机命令输出，不是本窗口直接ADB取证。
