@@ -1,3 +1,11 @@
+## 2026-12-05｜原创实验0.1：实证状态栏触控遮挡，修复Android15安全区域（最新）
+
+- 实际核验CI 47410446555 completed/failure，head ebdcb4203a80fa3b8db7383c9913b86f1a262440；build job145312218633 success、emulator job145313278442启动/安装成功，1 test/1 failure，退出断言尚未执行。实际下载runtime artifact15880748056（16799字节），SHA256 3a04c6024cb72d514097629cb731ee64b89c1d26b7ec385f8f5ef6601b4d4d50匹配远端、7文件CRC通过。diagnostic-log.txt实际CREATE/RESUME task9 origin8 display0 multi=false bounds[0,0][1080,2400] count0 creations1，TOUCH_READY x540 y94，InputDispatcher明确拒绝：target uid10209 event would be dispatched to window 'af27c95 StatusBar' owned by uid10181。随后PAUSE/STOP/DESTROY，非正常退出验收。已定位实际触控遮挡，不再重复焦点等待，不视为ColorOS权限故障或自主嵌入通过。
+- 读取原始MainActivity/FixtureActivity/OwnTaskTest源码，targetSdk35页面未处理edge-to-edge系统栏Insets。实际提交e3008a16a9623b9a2ce8202f4affeafed8d83804至唯一workbench2/core，父ebdcb420...，回读commit和HEAD确认只修改原创MainActivity、FixtureActivity、OwnTaskTest并新增SafeContent.java共4文件。统一读取systemBars|displayCutout Insets并叠加初始padding（fixture应用于ScrollView），不硬编码状态栏尺寸、不隐藏系统栏、不添加后台线程；测试继续targeted sendPointerSync，新增窗口bounds内且不落入系统栏/开孔坐标的条件，保留真实触控与退出断言。未修改旧引擎、系统、签名、权限、工作流或测试目标。CI 47411384207实际已启动in_progress且head匹配，尚未验证修复通过。
+- 本轮未将失败CI的APK作为可安装验收交付；已有第二轮APK签名/哈希证据继承。新CI成功后再核验对应主APK与测试APK的实际字节、签名、SHA256、源SHA和runtime日志，确认TOUCH及退出，随后经机主同意进行PMS110自有任务系统小窗基线（不需Root/Vector，不修改系统）。若失败只根据实际新证据决定是否修复，不反复盲编译；如同一障碍无新根因则停止该路线。实验仅系统控制的自有真实任务，不证明第三方嵌入/五窗/真机功耗或正式发布达标。未操作手机、未新建分支或PR、Eta不参与。历史冻结功能及工程成果继续保留。
+
+---
+
 ## 2026-12-05｜原创实验 0.1：第二轮真运行触控失败、定向修复及新APK校验（最新）
 
 - 本窗口继承实际HEAD f0083d4596225c18c3ee93bda8970925b5b35563及治理35e0c63ea96241bf0b008ccb2b8563e67fc30a0a，发现另一个窗口已完成首轮AVD路径修复，不重复执行。CI 47408618779 completed/failure，build success，emulator启动失败、测试skipped。CI 47409694671 completed/failure，build job145309571893 success，AVD已启动、两APK已安装、实际instrumentation执行。读取job145310384041日志：OwnTaskTest.java:52 sendPointerSync抛IllegalArgumentException: Targeted input event injection ... was not directed at a window owned by uid 10209；1 test/1 failure。之前独立任务ID断言未抛出，不能据此判定完整窗口、输入/退出成功。无充分证据确定焦点、遮挡、坐标哪项为根因；不得降低真实触控断言。模拟器清理返回OK。
