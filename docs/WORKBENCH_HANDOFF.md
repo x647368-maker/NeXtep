@@ -1,3 +1,12 @@
+## 2026-12-05｜原创实验 0.1：第二轮真运行触控失败、定向修复及新APK校验（最新）
+
+- 本窗口继承实际HEAD f0083d4596225c18c3ee93bda8970925b5b35563及治理35e0c63ea96241bf0b008ccb2b8563e67fc30a0a，发现另一个窗口已完成首轮AVD路径修复，不重复执行。CI 47408618779 completed/failure，build success，emulator启动失败、测试skipped。CI 47409694671 completed/failure，build job145309571893 success，AVD已启动、两APK已安装、实际instrumentation执行。读取job145310384041日志：OwnTaskTest.java:52 sendPointerSync抛IllegalArgumentException: Targeted input event injection ... was not directed at a window owned by uid 10209；1 test/1 failure。之前独立任务ID断言未抛出，不能据此判定完整窗口、输入/退出成功。无充分证据确定焦点、遮挡、坐标哪项为根因；不得降低真实触控断言。模拟器清理返回OK。
+- 实际下载第二轮APK归档15880507864（1107876字节，SHA256 43e6cff00da44b66aae4bd429483167c7baa5c5a3b2e487f95609c48a144ecc7与GitHub一致），ZIP及APK CRC通过，source-sha.txt匹配f0083d...，两个APK SHA256与CI清单一致：主包2458458字节，6a47493223193cfdaa68d5e76c5fe1ede6bfcd9975c69e638fa7ac2eb539cef9；测试包763938字节，4b12736ff2646cd949b1250757604241ea866087ffb169e28690d3d319761afb。容器独立解析V2签名块、RSA PKCS1 SHA256、分块内容摘要和证书公钥匹配均通过，两包同一Android Debug证书SHA256 04ea7eacbb8e5e9240a07056b5d613c51f6cd399c172deee5314bbc9cf4bd362，与首轮debug证书不同；若已装首轮独立实验包，不能直接覆盖，不能擅自卸载或清数据。正式产品签名保持不变，后续需稳定实验签名而不泄露私钥。无官方apksigner/真机实测。
+- 实际提交ebdcb4203a80fa3b8db7383c9913b86f1a262440至唯一workbench2/core（父f0083d...），已读取commit文件仅OwnTaskTest.java及atomic-original-lab.yml变更。测试等待最多10秒，主线程校验fixture/window focus、按钮attached/shown/enabled和可见矩形，连续稳定坐标后使用原有targeted sendPointerSync并显式SOURCE_TOUCHSCREEN，UP事件时间实时取值；不采用performClick替代触控测试、不提升权限。仅在一次性CI模拟器唤醒/解除锁屏，always收集logcat、window/activity诊断后清理。不改变主APK源码、旧引擎或生产门禁。新提交push成功，查询时尚未出现对应CI run，不能声称测试修复已通过。
+- 下一轮只核验ebdcb4203a80fa3b8db7383c9913b86f1a262440对应CI，按失败诊断决定是否具备真实改进条件。若重复触控失败且无新根因，停止盲目重试；若成功，核验产物/签名并经机主单独确认后安装独立主APK进行PMS110系统原生小窗基线。当前可提供已验签的第二轮实验APK作为构建产物，尚不建议安装，不能视为自主窗口引擎或正式交付。无新分支/PR，无手机操作、不使用Eta、不扩大系统注入。此前全部成果保留。仅一个窗口继续实际研发，避免并行修改。
+
+---
+
 ## 2026-12-05｜原创实验 0.1：模拟器最终失败定位与定向修复（最新）
 
 - CI 47408618779 最终 build success / emulator failure；Start stock API 35 emulator failure，Run own-task test skipped。主 APK 与测试 APK 编译、签名及哈希核验结论不变。运行归档 [15880573952](https://github.com/x647368-maker/NeXtep/actions/runs/47408618779/artifacts/15880573952) 实际下载 406 字节，SHA256 29c430bde0d3285aada2c989315cf08906a8d6482e3a9ddfb8c8cd58afb930b8 一致，唯一文件 emulator.log 426 字节。实际错误 Unknown AVD name [atomic-original]、HOME 下缺 atomic-original.ini；adb wait-for-device 150秒超时 exit 124。未启动 APK，不能归因于应用代码，也未证明任务测试通过。
