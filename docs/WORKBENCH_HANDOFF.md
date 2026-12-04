@@ -1,3 +1,24 @@
+## 2026-12-05｜性能优先落地专项：Eta PMS110 静态报告继承与新增入口准入裁决（最新）
+
+### 机主决策与实际工程基线
+- 机主明确启动性能优先落地专项：继承自主核心、UI、全部验收门禁；原生优先而非唯一，可信VD/SurfaceView备用。只对三条新增线索做限域准入，确认合法权限、任务身份、触控及安全退出契约后才允许独立实验APK/源码提交/CI；无明确可实施入口即停止。不得执行CLEAR_TASK、扩大系统注入、修改主力手机、删除历史核心、降低画质/刷新率/容量或恢复V89。原负责人唯一性制度及设备授权边界不因本次治理记录而自动改变。
+- 本轮实际GitHub核验：workbench2/core HEAD 70396e68c1e7687df2ebdac48cce501561d6176b；CI 45012509352 completed/success，与该SHA匹配，仍仅宿主观察门禁；开放PR #175/#176历史冻结。governance/workbench 写入前HEAD 26895c4186ddd43ca1fea4012922d189bfe2e8b3，既有交接blob 37cd6b64bc53c9cf6baec68bdd6795d32dbac493。无生产更新，不重跑CI。
+
+### Eta机主转交报告：保留证据与明确来源限制
+- 来源：机主2026-12-05转交GLM-5.3/XHigh的《台前调度2.0静态审计最终报告（ColorOS17 · PMS110）》，报告在最小实验步骤2中途截断。报告自述设备PMS110_17.0.0.159(CN01)、SDK37；已安装WindowDeck v0.10.16、NeXtep 0.9.74-dev、com.oplus.pscanvas，反编译产物位于Eta Linux /workspace/audit/{pscanvas_full,windowdeck_smali,atomicworkbench_smali,at_oplusfw}（at_oplusfw自述125类）。本窗口未连接设备，未取得原始smali、APK哈希、原始命令输出或后续报告，不能将转交报告标记为独立真机实证。治理树未见这些原始文件；本轮定向资料搜索未取得对应原件。固件与历史取证是否完全一致待核对。
+- 新线索1（报告所列ContainerActivity.smali）：androidx.flexible.intentList、taskIdList、userIdList/userId、focusIndex、layoutOrientation（报告称lineLayoutFocusSide）、SplitRatio、useMaxLayoutArray、screenOrientationForShortCut、androidx.activity.LaunchEmbeddedTaskId、androidx.flexible.window.flexible.use.max及current.rect。报告称私有p0(Intent,int,boolean)经FlexibleWindowUtil.t0及u2校验，另有startFlexibleTaskBundle、startThreeSplitFromNormalSplit、reorderTaskDataByEmbeddedOrderList、releaseTaskData。新增价值是具体参数及校验路径；未确认真实参数类型、允许数量、启动者权限、已有任务是否被迁移/重建或拒绝。root能启动特定竞品宿主不等于普通应用独立取得授权，导出组件不等于无权限门禁。报告中的am字符串数组不能证明等价于Parcelable Intent列表，且含CLEAR_TASK，禁止执行。
+- 新线索2（报告所列CanvasCalculateLayoutRect.smali 1790–1900行、PhoneCanvasCalculateLayoutRectPolicy）：报告展示size==3走threeSplitLayout、size==1单Rect，其他分支被报告归纳为twoSplitLayout；POCKET_STUDIO_PLUS_ENABLED/isPsPlusEnable/getCurrentUseMax与useMaxLayoutArray可能有额外布局门控。仅所示片段不足以证明所有大于3的路径均拒绝，也不足以证明PsPlus支持5窗/一大四小；本机门控值未实测。scenario3 simulatedWidth=960的XML报告不能外推scenario2任务分辨率及GPU/功耗比例。保留候选，不打开开关、不修改配置、不执行启动。
+- 新线索3（报告所列oplus-framework.jar中FlexibleWindowManager）：createVirtualDisplay(Context,Bundle):VirtualDisplay。仅方法签名存在的报告线索，服务端调用、实际权限/调用者、允许显示flags、真实任务启动、Surface传输/所有权及死亡归还契约未取得。不得将此签名当作已获权限；也不根据Eta对虚拟屏成本的推断判死VD路线。
+- 既有已证据：WindowDeck的pscanvas宿主内Instrumentation.newActivity替换、windowdeck_workbench_v1标记、launcher入口、FlexibleTaskView及safe.WINDOW路径已记录，非本轮突破。Eta称旧版普遍ImageReader/Bitmap取帧与实际旧VD直连TextureView源码不能等同；竞品原生不自动等于零拷贝/无重建/零功耗或主窗游戏性能无损。CanvasTaskDatabase持久化和重新点火不等于同一Task/Activity无损恢复；不采用其CanvasStatePoll轮询方案，不复制竞品代码、不删除旧核心，不按其“90%负资产”“唯一混合架构”结论直接改工程。
+
+### 限域准入裁决与唯一下一步
+- 核对本档既有OEM死亡反证：FlexibleWindowObserverMaps.onCallbackDied存在条件性removeTask，非删除分支只解绑，未见完整resetFlexibleTaskNoAnimation/bounds/leash/input恢复。新报告没有补足该反证，也没有实证合法调用者、任务身份、触控、正常退出与异常死亡归还。因此三条线索均为未准入（BLOCKED），不构建重复实验APK、不触发无效CI、不启动真机命令；保留生产HEAD与原验收门禁。
+- 唯一解锁条件：直接复用Eta已有原始证据，不再让Eta执行新一轮全量研究。仅需导出相关现成方法的完整分支片段（ContainerActivity参数解析与数量校验；CanvasCalculateLayoutRect/Phone策略和PsPlus门控；FlexibleWindowManager.createVirtualDisplay方法体及对应服务端权限/Surface生命周期；若已有真实权限/退出证据仅导出对应片段），附文件路径、哈希、当前固件标识，过滤私人数据。不能访问原件则保持冻结，不重复反编译，不强制用户付费。先判断stock是否有五任务入口；若不支持或无证据，评估已知最小pscanvas宿主适配仅作为候选，不能自动扩大注入授权；VD为备用。
+- 如获得新增可执行入口与安全退出契约，由唯一授权生产负责人在workbench2/core内复用已有独立实验模块和自主核心，先单任务再一大一小、无损交换与异常归还，后五窗；真实帧、触控、身份及资源清理全部通过，再同机WindowDeck性能门禁。未通过立即停，不追加补丁，不以APK编译当任务承载成功。
+- 本轮成果仅治理记录及准入裁决；生产源码无修改、无新增CI、无APK、无实际真机操作。若现有原始证据也无法解锁上述门禁，本专项保持冻结；不重复要求其他模型分析。
+
+---
+
 ## 2026-12-05｜机主明确调整2.0验收路线：性能优先，Eta / OneStep4限域差异审查（最新）
 
 ### 决策与授权边界
