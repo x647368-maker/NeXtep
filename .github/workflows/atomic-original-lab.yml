@@ -1,0 +1,94 @@
+name: Atomic Workbench original isolated task lab
+on:
+  push:
+    branches: ['workbench2/core']
+    paths:
+      - 'workbench2/original-lab/**'
+      - '.github/workflows/atomic-original-lab.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Build isolated APK and test APK
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-36.1' 'build-tools;36.0.0'
+          bash gradlew -p workbench2/original-lab :assembleDebug :assembleDebugAndroidTest --no-daemon --console=plain --stacktrace
+          mkdir -p "$RUNNER_TEMP/original-evidence"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/original-evidence/source-sha.txt"
+          find workbench2/original-lab/build/outputs/apk -name '*.apk' -exec sha256sum {} + > "$RUNNER_TEMP/original-evidence/apk.sha256"
+          test "$(wc -l < "$RUNNER_TEMP/original-evidence/apk.sha256")" -eq 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atomic-original-lab-apks
+          path: |
+            workbench2/original-lab/build/outputs/apk/**/*.apk
+            ${{ runner.temp }}/original-evidence/
+          if-no-files-found: error
+  emulator:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: atomic-original-lab-apks
+          path: /tmp/atomic-original-apks
+      - name: Start stock API 35 emulator
+        run: |
+          set -euo pipefail
+          sdkmanager emulator 'system-images;android-35;google_apis;x86_64'
+          sudo chmod 666 /dev/kvm
+          echo no | avdmanager create avd --force --name atomic-original --package 'system-images;android-35;google_apis;x86_64' --device pixel_7
+          mkdir -p "$RUNNER_TEMP/original-runtime"
+          "$ANDROID_HOME/emulator/emulator" -avd atomic-original -no-window -no-audio -no-boot-anim -no-snapshot -accel on -gpu swiftshader_indirect > "$RUNNER_TEMP/original-runtime/emulator.log" 2>&1 &
+          timeout 150 adb wait-for-device
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+      - name: Run own-task test
+        run: |
+          set -euo pipefail
+          main="$(find /tmp/atomic-original-apks -name '*-debug.apk' ! -name '*androidTest*' -print -quit)"
+          testapk="$(find /tmp/atomic-original-apks -name '*androidTest*.apk' -print -quit)"
+          test -n "$main" && test -n "$testapk"
+          adb install "$main"
+          adb install "$testapk"
+          adb shell input keyevent 82
+          timeout 120 adb shell am instrument -w -r io.atomicworkbench.original.lab.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/original-runtime/instrument.txt"
+          grep -F 'OK (1 test)' "$RUNNER_TEMP/original-runtime/instrument.txt"
+          adb logcat -d -s AtomicOriginalLab:I > "$RUNNER_TEMP/original-runtime/task.log"
+          grep -F 'TOUCH ' "$RUNNER_TEMP/original-runtime/task.log"
+          grep -F 'OWN_TASK_EXIT_REQUEST ' "$RUNNER_TEMP/original-runtime/task.log"
+      - name: Cleanup
+        if: always()
+        run: adb emu kill || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atomic-original-lab-runtime
+          path: ${{ runner.temp }}/original-runtime/
+          if-no-files-found: warn
