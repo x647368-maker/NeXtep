@@ -1,3 +1,13 @@
+## 2026-12-05｜原创可行性限域验证：修正作用域目标与单次真机能力检查（最新）
+
+- 机主纠正：并未要求只勾选一个Vector作用域，必要作用域越少越好，不设人为数字上限；首要是模块勾选后空闲及软件实际运行不出现异常升温、CPU持续高负载、线程数异常增加。原创独立工程是明确产品偏好，旧工程仅保留历史与设计参照；独立包名如采用则需独立配置迁移，不在本轮擅自更换包名、签名或丢弃已满意功能。机主授权本轮检验原创可能性，不等于授权安装、修改系统、解除既有安全禁令或更改唯一生产负责人。
+- GitHub实际读取两分支：生产70396e68c1e7687df2ebdac48cce501561d6176b，治理c77f6c7b26ac9e8e4d5c35c870dd5c7345de514e；已检索本档已有跨应用Activity Embedding、VirtualDeviceManager、桌面窗/Android17、既有模拟器及resident实验，不重做。公开官方文档再次确认跨应用嵌入需要目标应用同意（developer.android.com/develop/ui/views/layout/activity-embedding），伴侣应用串流需COMPANION_DEVICE_APP_STREAMING角色（source.android.com/docs/core/permissions/app-streaming），桌面窗口由OEM/显示器资格决定（source.android.com/docs/core/display/desktop-windowing）。此前档案已记录这些方向，不当作新突破。此前44724612029证明Desktop AVD具备freeform feature但没有真实单任务结果；本次未在主力机取得真实内屏运行证据。
+- 本轮实际编写独立只读Android shell能力检查 atomic-original-device-check.sh（SHA256 9a7fab9cd2e5387f5c39b34fdbeb372c72ae841dec4fe77765a6040f3aba433e）。不继承旧底层代码，不需要Vector/Root，不启动任务、不改设置、不读私人应用内容；检查真实PMS110/API37标识、指纹、pm list features中freeform_window_management/activities_on_secondary_displays/picture_in_picture声明及限定3秒activity settings中指定布尔字段，未暴露或未获权限时报告未知。实际在容器执行sh -n及模拟命令输出过滤测试通过，模拟freeform声明存在但运行字段false的反例可正常输出且私有行被过滤。不是APK、不是Android模拟器、不是手机实测。容器无Android SDK/ADB与手机连接。
+- 唯一待续实际动作：以Eta Flash/Off及一次Android会话终端只读执行上述能力检查，禁止重新反编译/代理/后台、权限升级、改系统、失败重试。如果freeform声明与运行配置支持，只作为进一步编写独立公开API窗口原型的候选条件，不能宣称内屏真实窗口、任意第三方任务嵌入、五窗或性能通过；如不支持或未知，不强行开启开发选项、不把未知判定为系统不支持。pscanvas宿主候选保留，不直接部署旧双域模块。后续是否允许隔离原型测试由机主确认；仍须保留正式产品任务安全/性能门禁。真实性能比较至少包含模块关闭、模块启用空闲、同负载五窗、主窗游戏，重点CPU/线程/温升/功耗及帧时间，不以作用域数量替代性能。
+- 无生产源码修改、无新分支/PR、无CI、无APK、无手机操作。仅更新权威治理档案，原生产专项冻结不变，当前仅原创可行性验证获授权，不以新包名推断系统权限改变。
+
+---
+
 ## 2026-12-05｜最后一次最小化pscanvas宿主适配专项：机主授权、实际工程准入裁决及冻结（最新）
 
 - 机主明确授权本窗口评估最后一次最小化ColorOS原生宿主适配，限定合法权限、安全隔离、可撤销，仅pscanvas宿主进程；不强求完全独立宿主。禁止扩大至system_server/SystemUI、复制竞品受限制代码、重复历史研究。已有自主核心/UI/性能门禁全部继承。具备安全可执行条件才开发独立实验APK；未经机主单独确认不安装模块、不修改主力手机。若仍无安全入口则彻底冻结，不再消耗研发额度。本轮授权不包括绕过OEM权限、修改系统身份、部署既有双域模块或任意真实任务迁移。
