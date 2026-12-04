@@ -64,10 +64,21 @@ jobs:
           set -euo pipefail
           sdkmanager emulator 'system-images;android-35;google_apis;x86_64'
           sudo chmod 666 /dev/kvm
-          echo no | avdmanager create avd --force --name atomic-original --package 'system-images;android-35;google_apis;x86_64' --device pixel_7
           mkdir -p "$RUNNER_TEMP/original-runtime"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/original-android-home"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name atomic-original --package 'system-images;android-35;google_apis;x86_64' --device pixel_7 --path "$ANDROID_AVD_HOME/atomic-original.avd" 2>&1 | tee "$RUNNER_TEMP/original-runtime/avd-create.log"
+          test -f "$ANDROID_AVD_HOME/atomic-original.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | tee "$RUNNER_TEMP/original-runtime/avd-list.log"
+          grep -Fx atomic-original "$RUNNER_TEMP/original-runtime/avd-list.log"
           "$ANDROID_HOME/emulator/emulator" -avd atomic-original -no-window -no-audio -no-boot-anim -no-snapshot -accel on -gpu swiftshader_indirect > "$RUNNER_TEMP/original-runtime/emulator.log" 2>&1 &
-          timeout 150 adb wait-for-device
+          emulator_pid=$!
+          if ! timeout 150 bash -c 'until adb devices | grep -Eq "^emulator-[0-9]+[[:space:]]+device$"; do kill -0 "$1" || exit 1; sleep 2; done' _ "$emulator_pid"; then
+            cat "$RUNNER_TEMP/original-runtime/emulator.log"
+            exit 1
+          fi
           timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
       - name: Run own-task test
         run: |
