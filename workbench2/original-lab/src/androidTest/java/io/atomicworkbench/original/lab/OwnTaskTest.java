@@ -40,7 +40,7 @@ public class OwnTaskTest {
             FixtureActivity f=fixture;
             // A resumed Activity may still be covered by the launch transition or keyguard.
             // Never inject at an unfocused window, and never fall back to a synthetic View click.
-            int[] xy = awaitTouchableButton(i, f);
+            int[] xy = awaitTouchableButton(i, f, "点击计数");
             long t=SystemClock.uptimeMillis();
             MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,xy[0],xy[1],0);
             down.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
@@ -64,7 +64,62 @@ public class OwnTaskTest {
             if(main!=null){MainActivity m=main;i.runOnMainSync(m::finishAndRemoveTask);}
         }
     }
-    private static int[] awaitTouchableButton(Instrumentation i, FixtureActivity f) {
+    @Test public void ownTaskBackendRoundTrip() {
+        Instrumentation i=InstrumentationRegistry.getInstrumentation();
+        Context c=i.getTargetContext();
+        MainActivity main=null;
+        FixtureActivity fixture=null;
+        try {
+            main=(MainActivity)i.startActivitySync(new Intent(c,MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            MainActivity host=main;
+            android.graphics.Rect[] request=new android.graphics.Rect[1];
+            i.runOnMainSync(()->request[0]=OwnTaskBackend.requestedBounds(host));
+            fixture=(FixtureActivity)i.startActivitySync(
+                    OwnTaskBackend.fixtureIntent(host,request[0]),
+                    OwnTaskBackend.launchOptions(request[0]).toBundle());
+            FixtureActivity f=fixture;
+            int task=f.getTaskId(), origin=host.getTaskId();
+            assertNotEquals(task,origin);
+            i.runOnMainSync(()->{
+                assertNotNull(OwnTaskBackend.find(f,FixtureActivity.class,task));
+                assertNotNull(OwnTaskBackend.find(f,MainActivity.class,origin));
+                assertNull(OwnTaskBackend.find(f,MainActivity.class,task));
+            });
+            tap(i,f,"点击计数");
+            i.runOnMainSync(()->assertTrue(hasText(f.getWindow().getDecorView(),"点击: 1")));
+            tap(i,f,"返回宿主（保留任务）");
+            awaitTouchableButton(i,host,"恢复已有测试任务");
+            tap(i,host,"恢复已有测试任务");
+            awaitTouchableButton(i,f,"点击计数");
+            assertEquals(task,f.getTaskId());
+            assertFalse(f.isDestroyed());
+            i.runOnMainSync(()->assertTrue(hasText(f.getWindow().getDecorView(),"点击: 1")));
+            tap(i,f,"点击计数");
+            i.runOnMainSync(()->assertTrue(hasText(f.getWindow().getDecorView(),"点击: 2")));
+            tap(i,f,"结束本测试任务");
+            awaitTouchableButton(i,host,"恢复已有测试任务");
+            i.runOnMainSync(()->assertNull(OwnTaskBackend.find(host,FixtureActivity.class,task)));
+            android.util.Log.i("AtomicOriginalLabTest","OWN_ROUND_TRIP_OK task="+task+" origin="+origin);
+        } finally {
+            if(fixture!=null){FixtureActivity f=fixture;i.runOnMainSync(f::finishAndRemoveTask);}
+            if(main!=null){MainActivity m=main;i.runOnMainSync(m::finishAndRemoveTask);}
+        }
+    }
+    private static void tap(Instrumentation i, android.app.Activity a, String label) {
+        int[] xy=awaitTouchableButton(i,a,label);
+        long t=SystemClock.uptimeMillis();
+        MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,xy[0],xy[1],0);
+        down.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        try {
+            i.sendPointerSync(down);
+            MotionEvent up=MotionEvent.obtain(t,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,xy[0],xy[1],0);
+            up.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            try { i.sendPointerSync(up); } finally { up.recycle(); }
+        } finally { down.recycle(); }
+        i.waitForIdleSync();
+    }
+    private static int[] awaitTouchableButton(Instrumentation i, android.app.Activity f, String label) {
         long deadline=SystemClock.uptimeMillis()+10000;
         int[] xy=new int[2];
         int[] previous={Integer.MIN_VALUE,Integer.MIN_VALUE};
@@ -73,7 +128,7 @@ public class OwnTaskTest {
             boolean[] ready={false};
             i.runOnMainSync(()->{
                 View decor=f.getWindow().getDecorView();
-                Button b=find(decor,"点击计数");
+                Button b=find(decor,label);
                 if(b==null || !f.hasWindowFocus() || !decor.hasWindowFocus()
                         || !b.isAttachedToWindow() || !b.isShown() || !b.isEnabled()
                         || b.getWidth()<=0 || b.getHeight()<=0) return;

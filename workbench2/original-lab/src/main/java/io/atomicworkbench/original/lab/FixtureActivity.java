@@ -28,9 +28,11 @@ public final class FixtureActivity extends Activity {
     private long sampleTime = -1, sampleCpu;
     private int sampleThreads = -1;
     private boolean exiting;
+    private Rect requested;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         origin = getIntent().getIntExtra("originTask", -1);
+        requested = getIntent().getParcelableExtra(OwnTaskBackend.REQUEST, Rect.class);
         session = state == null ? UUID.randomUUID().toString() : state.getString("session");
         if (session == null) session = UUID.randomUUID().toString();
         if (state != null) {
@@ -65,7 +67,17 @@ public final class FixtureActivity extends Activity {
             record("OWN_TASK_EXIT_REQUEST");
             finishAndRemoveTask();
         });
-        root.addView(touch); root.addView(sample); root.addView(share); root.addView(exit);
+        Button back = button("返回宿主（保留任务）", () -> {
+            if (origin < 0 || origin == getTaskId()) {
+                record("OWN_RETURN_REFUSED"); return;
+            }
+            record("OWN_RETURN_REQUEST");
+            if (!OwnTaskBackend.moveOwnToFront(this, MainActivity.class, origin))
+                record("OWN_RETURN_REFUSED");
+        });
+        Button snapshot = button("记录实际窗口", () -> record("WINDOW_SNAPSHOT"));
+        root.addView(touch); root.addView(back); root.addView(snapshot);
+        root.addView(sample); root.addView(share); root.addView(exit);
         root.addView(status);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
@@ -88,6 +100,7 @@ public final class FixtureActivity extends Activity {
         String line = event + " t=" + SystemClock.elapsedRealtime() + " task=" + getTaskId()
             + " origin=" + origin + " display=" + getDisplay().getDisplayId()
             + " multi=" + isInMultiWindowMode() + " bounds=" + b.toShortString()
+            + " requested=" + (requested == null ? "none" : requested.toShortString())
             + " count=" + count + " creations=" + creations + " session=" + session
             + " instance=" + instance + " thermalStatus=" + thermal;
         append(line); Log.i(TAG,line);
@@ -123,6 +136,17 @@ public final class FixtureActivity extends Activity {
     @Override public void onMultiWindowModeChanged(boolean mode, Configuration config) {
         super.onMultiWindowModeChanged(mode, config);
         record("MULTI_WINDOW_CHANGED");
+    }
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        if (status != null) {
+            getWindow().getDecorView().requestApplyInsets();
+            record("CONFIG_CHANGED");
+        }
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (status != null) record(hasFocus ? "FOCUS_GAIN" : "FOCUS_LOSS");
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         out.putString("session",session); out.putInt("origin",origin);

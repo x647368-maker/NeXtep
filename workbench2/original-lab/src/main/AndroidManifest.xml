@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Atomic Workbench 原创实验"
+    <uses-permission android:name="android.permission.REORDER_TASKS"/>
+    <application android:label="Atomic Workbench 原创实验 0.2"
         android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:resizeableActivity="true" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
@@ -10,7 +11,8 @@
         </activity>
         <activity android:name=".FixtureActivity" android:exported="false"
             android:label="Atomic Workbench 测试任务"
-            android:taskAffinity="io.atomicworkbench.original.lab.fixture"
+            android:taskAffinity="io.atomicworkbench.original.lab.v02.fixture"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:launchMode="singleTask" android:resizeableActivity="true"/>
     </application>
 </manifest>
