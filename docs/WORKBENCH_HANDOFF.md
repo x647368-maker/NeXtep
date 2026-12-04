@@ -1,3 +1,11 @@
+## 2026-12-05｜原创实验 0.1：模拟器最终失败定位与定向修复（最新）
+
+- CI 47408618779 最终 build success / emulator failure；Start stock API 35 emulator failure，Run own-task test skipped。主 APK 与测试 APK 编译、签名及哈希核验结论不变。运行归档 [15880573952](https://github.com/x647368-maker/NeXtep/actions/runs/47408618779/artifacts/15880573952) 实际下载 406 字节，SHA256 29c430bde0d3285aada2c989315cf08906a8d6482e3a9ddfb8c8cd58afb930b8 一致，唯一文件 emulator.log 426 字节。实际错误 Unknown AVD name [atomic-original]、HOME 下缺 atomic-original.ini；adb wait-for-device 150秒超时 exit 124。未启动 APK，不能归因于应用代码，也未证明任务测试通过。
+- 仅修改独立工作流 .github/workflows/atomic-original-lab.yml，实际提交 [f0083d4596225c18c3ee93bda8970925b5b35563](https://github.com/x647368-maker/NeXtep/commit/f0083d4596225c18c3ee93bda8970925b5b35563)，读取提交确认唯一变更文件。统一 ANDROID_USER_HOME、ANDROID_EMULATOR_HOME、ANDROID_AVD_HOME，明确 AVD 创建路径，检查 ini、-list-avds，保存创建/列表日志，模拟器进程退出立即报告而不盲等。未改变 APK 源码、旧引擎、测试断言或权限；此修复仍须 CI 实证。工作流既有 push 路径触发，首次按新 SHA 查询尚未返回新 run；不宣称新 CI 已通过。
+- 下一轮只核验 f0083d4596225c18c3ee93bda8970925b5b35563 对应 push CI，若仍失败只根据新增日志修复实际阻塞；若成功校验运行归档及 APK，取得机主单独确认后执行 PMS110 自有任务基线（详见下条）。不重复旧研究、不改旧引擎、不扩大注入、不操作主力机；不把调试包当作正式产品，不降低最终门禁。 
+
+---
+
 ## 2026-12-05｜原创实验 0.1：首个 APK 实际交付与签名核验（最新）
 
 - 机主授权继续原创实际研发，核验 CI 47408618779；不重复历史研究、不动旧引擎、不扩大注入。源提交 `2fde045f768b46facda29ff7ca5ef075df146493`，分支 workbench2/core；该提交实际读取确认原创模块及独立 CI。实验应用包名 io.atomicworkbench.original.lab，0.1-lab，minSdk35，独立 debug 签名，非产品升级包。
