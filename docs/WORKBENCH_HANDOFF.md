@@ -1,3 +1,14 @@
+## 2026-12-05｜原创实验 0.1：首个 APK 实际交付与签名核验（最新）
+
+- 机主授权继续原创实际研发，核验 CI 47408618779；不重复历史研究、不动旧引擎、不扩大注入。源提交 `2fde045f768b46facda29ff7ca5ef075df146493`，分支 workbench2/core；该提交实际读取确认原创模块及独立 CI。实验应用包名 io.atomicworkbench.original.lab，0.1-lab，minSdk35，独立 debug 签名，非产品升级包。
+- [CI 47408618779](https://github.com/x647368-maker/NeXtep/actions/runs/47408618779) build job 145305807916 completed/success，实际编译主 APK、androidTest APK并上传成功；emulator job 145306658551 多次读取仍 in_progress，Start stock API 35 emulator 正在执行，Run own-task test pending；无最终 runtime 产物，不声称整条 CI 完成、模拟器或真机通过。
+- [原始 APK 归档 15881276532](https://github.com/x647368-maker/NeXtep/actions/runs/47408618779/artifacts/15881276532) 实际下载 1107872 字节，ZIP SHA256 `ddbe4d376b580fda11479d50b63317e5b6e584d2a9a2ffd60ed5f7b096096eb5` 与 GitHub artifact digest 一致；ZIP 与两个 APK CRC 均通过，内部 source-sha.txt 与上述提交一致，两份 APK 哈希均匹配 CI apk.sha256。
+- 主 APK AtomicOriginalLab-debug.apk 2458458 字节，SHA256 `098f363d5624008e93b00675b88739f7042f3e7ce3691201b1f950e9d77eae37`；测试 APK AtomicOriginalLab-debug-androidTest.apk 763938 字节，SHA256 `b0147420a5c14698ecf6e4d0981ffe90afff17835da81049bb8630d157896491`。独立解析 APK Signature Scheme V2 签名块，实际验证 RSA PKCS#1 v1.5 SHA-256 签名、公钥与证书匹配、分块内容摘要一致；两包证书 CN=Android Debug、SHA256 `f3b12645ead5e2d0cb3b99d987f630171c5a8e61ca9322597059a7f952153c85`。当前无官方 apksigner 和目标设备，独立 V2 校验不等于正式 Android 安装验收。实验 APK 已提取并提供机主下载，未安装。
+- 下一步仅核验该 CI 的 emulator 最终结果；若失败读具体日志，必要时仅修原创模块或其 CI，保留旧工程；成功则取得 runtime 归档，核实 instrumentation OK、TOUCH、OWN_TASK_EXIT_REQUEST。随后机主明确确认后，仅安装独立主 APK，PMS110 全屏启动自有测试任务→系统现有小窗（若存在）→真实点击计数、窗口/任务/session 连续性→返回→结束自有任务，主动分享记录；不启用 Root/Vector、不修改系统。该实验是系统控制窗口的真实自有任务基线，不是自主可控嵌入引擎，不能证明第三方任务承载、五窗或低功耗；若无新增合法可控入口，不重复基线。保留正式产品安全与性能门禁。
+- 本轮没有编译失败，不修改生产代码、不新建分支/PR、不重跑成功 build、不操作手机；仅更新既有治理档案。下一轮普通对话优先，涉及明确难题时才提高推理强度。
+
+---
+
 ## 2026-12-05｜原创最小实验工程 0.1 实际创建与CI启动（最新）
 
 - 机主正式授权原创最小实验工程，保留旧工程、不继承旧窗口引擎和历史补丁；必要作用域按性能决定，无人为数量上限，不擅自扩大注入或修改主力手机。先自有任务、触控、退出，再多任务和性能；实验门禁与正式验收分开。底层合格才迁移全部满意功能。仅授权隔离实验新增文件，不解除旧后端冻结，不改变历史生产包名、签名、配置或唯一分支制度。
