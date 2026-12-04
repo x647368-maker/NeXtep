@@ -88,12 +88,22 @@ jobs:
           test -n "$main" && test -n "$testapk"
           adb install "$main"
           adb install "$testapk"
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
           adb shell input keyevent 82
           timeout 120 adb shell am instrument -w -r io.atomicworkbench.original.lab.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/original-runtime/instrument.txt"
           grep -F 'OK (1 test)' "$RUNNER_TEMP/original-runtime/instrument.txt"
           adb logcat -d -s AtomicOriginalLab:I > "$RUNNER_TEMP/original-runtime/task.log"
           grep -F 'TOUCH ' "$RUNNER_TEMP/original-runtime/task.log"
           grep -F 'OWN_TASK_EXIT_REQUEST ' "$RUNNER_TEMP/original-runtime/task.log"
+      - name: Preserve runtime diagnostics before cleanup
+        if: always()
+        timeout-minutes: 2
+        run: |
+          mkdir -p "$RUNNER_TEMP/original-runtime"
+          timeout 20 adb logcat -d -s AtomicOriginalLab:I AtomicOriginalLabTest:I InputDispatcher:W > "$RUNNER_TEMP/original-runtime/diagnostic-log.txt" || true
+          timeout 20 adb shell dumpsys window windows > "$RUNNER_TEMP/original-runtime/windows.txt" || true
+          timeout 20 adb shell dumpsys activity activities > "$RUNNER_TEMP/original-runtime/activities.txt" || true
       - name: Cleanup
         if: always()
         run: adb emu kill || true
