@@ -14,7 +14,6 @@ public final class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = (int)(20 * getResources().getDisplayMetrics().density);
-        root.setPadding(pad, pad, pad, pad);
         TextView info = new TextView(this);
         info.setText("原创实验 0.1\n宿主任务: " + getTaskId()
             + "\n仅测试自有任务；无 Root、Vector 或系统修改。\n打开测试任务后，可使用系统提供的小窗操作（若可用），然后点击计数、采样和退出。");
@@ -27,5 +26,6 @@ public final class MainActivity extends Activity {
             .putExtra("originTask", getTaskId())));
         root.addView(open);
         setContentView(root);
+        SafeContent.install(root, pad);
     }
 }

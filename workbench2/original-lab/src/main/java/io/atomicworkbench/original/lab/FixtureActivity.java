@@ -44,7 +44,6 @@ public final class FixtureActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = (int)(12 * getResources().getDisplayMetrics().density);
-        root.setPadding(pad,pad,pad,pad);
         status = new TextView(this);
         status.setTextSize(14);
         status.setTextIsSelectable(true);
@@ -71,6 +70,7 @@ public final class FixtureActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
+        SafeContent.install(scroll, pad);
         record("CREATE");
     }
     private Button button(String label, Runnable action) {

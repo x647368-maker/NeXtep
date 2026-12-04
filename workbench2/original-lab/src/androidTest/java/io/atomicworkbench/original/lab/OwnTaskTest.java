@@ -82,6 +82,13 @@ public class OwnTaskTest {
                 b.getLocationOnScreen(xy);
                 xy[0]+=visible.centerX();
                 xy[1]+=visible.centerY();
+                android.view.WindowInsets insets=decor.getRootWindowInsets();
+                if(insets==null) return;
+                android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Rect bounds=f.getWindowManager().getCurrentWindowMetrics().getBounds();
+                if(xy[0]<bounds.left+bars.left || xy[0]>=bounds.right-bars.right
+                        || xy[1]<bounds.top+bars.top || xy[1]>=bounds.bottom-bars.bottom) return;
                 ready[0]=true;
             });
             if(ready[0] && xy[0]==previous[0] && xy[1]==previous[1]) stable++;
