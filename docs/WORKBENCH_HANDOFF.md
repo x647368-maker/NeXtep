@@ -1,3 +1,13 @@
+## 2026-12-05｜原创可行性：PMS110 标准自由窗口能力实机输出（最新）
+
+- 机主转交Eta命令输出：PMS110，SDK37，fingerprint OnePlus/PMS110/OP64F1L1:17/CP2A.260605.016/C.147dc4b_1201fc3_11f9c73:user/release-keys；pm list features筛选实际仅返回android.software.activities_on_secondary_displays与android.software.picture_in_picture，未返回android.software.freeform_window_management。属于机主转交的真机命令输出，不是本窗口直接ADB取证。
+- dumpsys -t 3 activity settings的筛选无输出、exit=1；Eta实际转述的正则与预发指令不同（缺[[:space:]]*量词），也无独立超时证据。不能判定字段false、不能判定确有3秒截断，运行时字段仍UNKNOWN。特性缺失不证明ColorOS不具备OEM窗口功能，副屏/PiP特性存在不授予任意第三方任务权限。user/release-keys本身不能证明所有分区始终只读。
+- Eta越权延伸为settings put、am task resize、framework-res/Magisk补丁方案，均未获机主授权，不采用；不认定这些建议已执行或可安全生效。缺失特性也不能直接定位某个XML文件、资源值或系统服务分支；报告中推断不作为实证。
+- 当前裁决：标准freeform路线未取得可依赖的设备支持证据，不基于此编写重复实验APK，不强开全局设置或修改系统资源。OEM已有宿主为候选，但此前任务安全归还及独立调用授权尚未解决；不以新增原创包名当作新授权。无需重复Eta取证/ROM静态研究。原始研发冻结仍有效；下一步若有明确独立实验入口，区分新建自有fixture的受控实验与正式产品任意既有任务的安全验收，需机主单独确认设备操作。不降低正式产品门禁，不创造无效CI。
+- 本轮仅保存机主转交的实机输出和裁决，无新生产提交、APK、CI或设备操作。
+
+---
+
 ## 2026-12-05｜原创可行性限域验证：修正作用域目标与单次真机能力检查（最新）
 
 - 机主纠正：并未要求只勾选一个Vector作用域，必要作用域越少越好，不设人为数字上限；首要是模块勾选后空闲及软件实际运行不出现异常升温、CPU持续高负载、线程数异常增加。原创独立工程是明确产品偏好，旧工程仅保留历史与设计参照；独立包名如采用则需独立配置迁移，不在本轮擅自更换包名、签名或丢弃已满意功能。机主授权本轮检验原创可能性，不等于授权安装、修改系统、解除既有安全禁令或更改唯一生产负责人。
